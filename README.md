@@ -19,7 +19,7 @@ Proyecto en desarrollo. Este repo junta el backend y el frontend que antes estab
 | Parte | Tecnología |
 |---|---|
 | Backend | PHP 8.2+, Laravel 12, Laravel Sanctum (tokens), Laravel Socialite (Google) |
-| Base de datos | SQLite por defecto en `.env.example`; `docker-compose.yml` (Sail) trae MySQL 8 |
+| Base de datos | MySQL 8 (las migraciones y el seeder usan SQL propio de MySQL); `docker-compose.yml` (Sail) lo trae listo |
 | Frontend | React 18, TypeScript, Vite, Tailwind CSS 4, Radix UI, React Router 7, Recharts |
 | Pruebas | PHPUnit 11 (solo los tests de ejemplo de Laravel por ahora) |
 
@@ -43,25 +43,46 @@ Proyecto en desarrollo. Este repo junta el backend y el frontend que antes estab
 
 ## Cómo correrlo en local
 
-Necesitas PHP 8.2+, Composer, Node.js y npm.
+Necesitas PHP 8.2+, Composer, Node.js, npm y MySQL 8 (o Docker para usar Sail).
 
 ### Backend
+
+El `.env.example` trae SQLite, pero con SQLite fallan las migraciones y el seeder porque usan SQL propio de MySQL (`ALTER TABLE ... MODIFY COLUMN ... ENUM` y `SET FOREIGN_KEY_CHECKS`). Usa MySQL.
 
 ```bash
 cd Backend
 composer install
 cp .env.example .env
 php artisan key:generate
-touch database/database.sqlite   # si usas SQLite, que es lo que trae .env.example
+```
+
+En `Backend/.env`, cambia la base de datos a MySQL y agrega la URL del frontend:
+
+```
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=programmers
+DB_USERNAME=tu_usuario
+DB_PASSWORD=tu_clave
+
+FRONTEND_URL=http://localhost:5173
+```
+
+`FRONTEND_URL` es a donde el backend manda al usuario después de entrar con Google y en los enlaces para restablecer la contraseña. Si no la pones, usa `http://localhost:5174`, que no es el puerto del frontend (Vite corre fijo en 5173).
+
+Luego:
+
+```bash
 php artisan migrate --seed
 php artisan serve
 ```
 
 La API queda en `http://localhost:8000/api`.
 
-Para entrar con Google, agrega a `Backend/.env` las variables `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y `GOOGLE_REDIRECT_URI`. No vienen en `.env.example`.
+Para entrar con Google, agrega también `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y `GOOGLE_REDIRECT_URI`. No vienen en `.env.example`.
 
-Si prefieres Docker, el backend trae Laravel Sail con MySQL: cambia las variables `DB_*` de `.env` a MySQL, corre `./vendor/bin/sail up -d` y luego `./vendor/bin/sail artisan migrate --seed`.
+Con Docker, el backend trae Laravel Sail con MySQL: deja las variables `DB_*` como las espera Sail (`DB_HOST=mysql`), corre `./vendor/bin/sail up -d` y luego `./vendor/bin/sail artisan migrate --seed`.
 
 ### Frontend
 
