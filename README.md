@@ -1,95 +1,97 @@
-# 🚀 Programmers: Plataforma de Talento Técnico Hiperespecializado
+# Programmers
 
-![Estado del Proyecto](https://img.shields.io/badge/Estado-En_Desarrollo-orange?style=for-the-badge)
-![Laravel](https://img.shields.io/badge/Backend-Laravel-FF2D20?style=for-the-badge&logo=laravel)
-![TypeScript](https://img.shields.io/badge/Frontend-TypeScript-3178C6?style=for-the-badge&logo=typescript)
-![React](https://img.shields.io/badge/Frontend-React-61DAFB?style=for-the-badge&logo=react)
-![Licencia](https://img.shields.io/badge/Licencia-MIT-green?style=for-the-badge)
+Marketplace donde empresas publican proyectos de software y programadores se postulan para hacerlos. El pago va por hitos: la empresa deja un anticipo retenido en su billetera y el dinero se libera cuando aprueba cada entrega.
 
-> **Una "Comunidad Curada" que conecta clientes con desarrolladores de élite mediante verificación basada en datos.**
+Proyecto en desarrollo. Este repo junta el backend y el frontend que antes estaban en repos separados.
 
----
+## Qué hace hoy
 
-## 📖 Descripción del Proyecto
+- Registro e inicio de sesión con correo o con Google, recuperación de contraseña. Tres tipos de usuario: programador, empresa y administrador.
+- Empresas: crean y editan proyectos, reciben postulaciones, las aceptan o rechazan y fondean el proyecto con un anticipo del 50 % del presupuesto mínimo.
+- Programadores: buscan proyectos, se postulan, arman su perfil y su portafolio.
+- Hitos: se crean por proyecto, el programador entrega, la empresa aprueba o rechaza, y al aprobar se libera el pago (con comisión de la plataforma).
+- Billetera con saldo retenido, historial de transacciones y métodos de pago. La recarga de saldo es de prueba, no hay pasarela de pago real.
+- Conversaciones y mensajes entre empresa y programador, y lista de favoritos.
+- Panel de administración: usuarios, proyectos (con restauración de borrados), categorías, métricas, ajustes del sistema y registro de actividad.
 
-**Programmers** es un marketplace de nueva generación diseñado para trascender las limitaciones de las plataformas tradicionales. [cite_start]A diferencia de los sitios de freelancers generalistas, esta plataforma se centra en **habilidades técnicas de alto nivel** y utiliza un enfoque basado en datos para verificar la competencia real de los desarrolladores[cite: 4, 10].
+## Stack
 
-### 🌟 Propuesta de Valor
-* [cite_start]**Para Clientes:** Acceso a talento pre-verificado mediante análisis de código real, eliminando la fricción de filtros no técnicos[cite: 27, 29].
-* [cite_start]**Para Desarrolladores:** Un entorno donde el mérito técnico (código, arquitectura) vale más que el marketing personal, con tarifas justas y protección contra la "carrera hacia el fondo"[cite: 32, 33].
+| Parte | Tecnología |
+|---|---|
+| Backend | PHP 8.2+, Laravel 12, Laravel Sanctum (tokens), Laravel Socialite (Google) |
+| Base de datos | SQLite por defecto en `.env.example`; `docker-compose.yml` (Sail) trae MySQL 8 |
+| Frontend | React 18, TypeScript, Vite, Tailwind CSS 4, Radix UI, React Router 7, Recharts |
+| Pruebas | PHPUnit 11 (solo los tests de ejemplo de Laravel por ahora) |
 
----
+## Estructura
 
-## ⚡ Características Principales
+```
+.
+├── Backend/              API en Laravel
+│   ├── app/Http/Controllers/   Auth, proyectos, postulaciones, hitos, billetera, admin...
+│   ├── app/Models/             User, Project, Application, Milestone, Wallet, Transaction...
+│   ├── app/Services/           PaymentService (fondeo, comisión y liberación de pagos)
+│   ├── database/migrations/
+│   ├── database/seeders/       UserSeeder con usuarios demo
+│   └── routes/api.php          Todas las rutas de la API, bajo /api
+└── Frontend/             App en React + Vite
+    └── src/
+        ├── components/   Landing, login, dashboards de empresa, programador y admin
+        ├── contexts/     AuthContext y ThemeContext
+        └── services/     Un cliente por recurso de la API (apiClient.ts es la base)
+```
 
-Este sistema implementa una arquitectura robusta para cumplir con reglas de negocio complejas:
+## Cómo correrlo en local
 
-* [cite_start]**🛡️ Verificación de Identidad (KYC/KYB):** Integración obligatoria para asegurar que todos los usuarios son reales y confiables[cite: 68].
-* [cite_start]**📊 Puntuación de Credibilidad Técnica:** Algoritmo exclusivo que analiza repositorios de **GitHub** para evaluar la calidad del código, frecuencia de commits y complejidad técnica del desarrollador[cite: 109, 113].
-* [cite_start]**🤖 Emparejamiento por IA:** Sistema de recomendación híbrido (filtrado basado en contenido + colaborativo) para sugerir el talento ideal para cada proyecto[cite: 8, 122].
-* [cite_start]**💰 Pagos en Custodia (Escrow):** Sistema seguro donde los fondos se retienen y solo se liberan tras la aprobación de hitos entregables[cite: 12, 145].
-* [cite_start]**📂 Espacio de Trabajo Integrado:** Chat en tiempo real, tablero Kanban para gestión de tareas y seguimiento de hitos dentro de la misma plataforma[cite: 129, 133].
+Necesitas PHP 8.2+, Composer, Node.js y npm.
 
----
+### Backend
 
-## 🛠️ Stack Tecnológico
-
-[cite_start]El proyecto sigue una arquitectura **Headless (Desacoplada)** para garantizar escalabilidad y rendimiento[cite: 198].
-
-### Backend (API RESTful)
-* **Framework:** Laravel (PHP 8.2+)
-* **Base de Datos:** MySQL / PostgreSQL
-* [cite_start]**Autenticación:** Laravel Sanctum / OAuth (GitHub/Google)[cite: 99].
-* **Integraciones:** Stripe Connect (Pagos), GitHub API (Análisis).
-
-### Frontend (SPA)
-* **Framework:** React
-* **Lenguaje:** TypeScript
-* **Estilos:** TailwindCSS (Recomendado) / CSS Modules
-* **Build Tool:** Vite
-
----
-
-## ⚙️ Guía de Instalación Local
-
-Sigue estos pasos para desplegar el entorno de desarrollo en tu máquina local.
-
-### Prerrequisitos
-* Git
-* Composer
-* PHP >= 8.1
-* Node.js >= 18.x & NPM
-* MySQL
-
-### 1. Clonar el Repositorio
 ```bash
-git clone [https://github.com/PR3S1G4zZ/Backend-And-Frontend-Programmers.git](https://github.com/PR3S1G4zZ/Backend-And-Frontend-Programmers.git)
-cd Backend-And-Frontend-Programmers
-
-# Instalar dependencias de PHP
+cd Backend
 composer install
-
-# Configurar variables de entorno
 cp .env.example .env
-# (EDITA EL ARCHIVO .env CON TUS CREDENCIALES DE BASE DE DATOS)
-
-# Generar llave de aplicación
 php artisan key:generate
-
-# Ejecutar migraciones y seeders (datos de prueba)
+touch database/database.sqlite   # si usas SQLite, que es lo que trae .env.example
 php artisan migrate --seed
-
-# Iniciar servidor
 php artisan serve
+```
 
-# En una nueva terminal, regresa a la raíz y entra al frontend
-cd ../frontend
+La API queda en `http://localhost:8000/api`.
 
-# Instalar dependencias de Node
+Para entrar con Google, agrega a `Backend/.env` las variables `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y `GOOGLE_REDIRECT_URI`. No vienen en `.env.example`.
+
+Si prefieres Docker, el backend trae Laravel Sail con MySQL: cambia las variables `DB_*` de `.env` a MySQL, corre `./vendor/bin/sail up -d` y luego `./vendor/bin/sail artisan migrate --seed`.
+
+### Frontend
+
+```bash
+cd Frontend
 npm install
-
-# Configurar entorno (si aplica)
-# Crea un archivo .env y define: VITE_API_URL=http://localhost:8000/api
-
-# Iniciar servidor de desarrollo
 npm run dev
+```
+
+El frontend lee la URL de la API de `VITE_API_URL` en `Frontend/.env`. Si no está definida, usa `http://localhost/api`, que es la de Sail. Con `php artisan serve` ponla así:
+
+```
+VITE_API_URL=http://localhost:8000/api
+```
+
+### Usuarios de prueba
+
+`php artisan migrate --seed` crea un administrador, una empresa, un programador y más cuentas demo. Los correos y la contraseña están en `Backend/database/seeders/UserSeeder.php`.
+
+## Comandos útiles
+
+| Dónde | Comando | Qué hace |
+|---|---|---|
+| Backend | `php artisan test` | Corre las pruebas |
+| Backend | `composer dev` | Levanta servidor, cola, logs y Vite del backend a la vez |
+| Frontend | `npm run build` | Revisa tipos y genera el build de producción |
+| Frontend | `npm run lint` | Corre ESLint |
+
+## Estado
+
+- La recarga de billetera es solo para pruebas.
+- Las pruebas automáticas son las de ejemplo de Laravel. La lógica de escrow, hitos y billetera se probó con los scripts sueltos de `Backend/` (`test_*.php` y los `.ps1`).
+- El repo no tiene archivo de licencia todavía.
